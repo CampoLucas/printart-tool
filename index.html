@@ -1,0 +1,699 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PrintArt</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;700&family=Archivo+Black&family=Bangers&family=Bebas+Neue&family=Bungee&family=Caveat&family=Chakra+Petch&family=Fredoka&family=JetBrains+Mono:wght@400;500&family=Lobster&family=Orbitron&family=Oswald&family=Pacifico&family=Permanent+Marker&family=Press+Start+2P&family=Righteous&family=Rubik+Mono+One&family=Russo+One&family=Staatliches&display=swap">
+<link rel="stylesheet" href="src/css/theme.css">
+<link rel="stylesheet" href="src/css/base.css">
+<link rel="stylesheet" href="src/css/layout.css">
+<link rel="stylesheet" href="src/css/components.css">
+<link rel="stylesheet" href="src/css/canvas.css">
+<script src="src/js/ui/prefs.js"></script>
+</head>
+<body>
+<div class="app loading" id="app" aria-busy="true">
+    <header class="top">
+        <div class="brand" id="brand">PrintArt</div>
+        <nav class="menubar" id="menubar" role="menubar" aria-label="Main menu"></nav>
+        <div class="spacer"></div>
+        <div class="bar">
+            <button class="ib" id="undo" title="Undo (Ctrl+Z)" aria-label="Undo"><svg class="ic"><use href="#i-undo"></use></svg></button>
+            <button class="ib" id="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo"><svg class="ic"><use href="#i-redo"></use></svg></button>
+        </div>
+        <span class="savestate" id="saveState" role="status" aria-live="polite"></span>
+        <button class="ib" id="themeBtn" title="Switch light / dark theme" aria-label="Switch theme"><svg class="ic"><use href="#i-moon"></use></svg></button>
+        <input type="file" id="projFile" accept=".printart,.pa,.json" hidden>
+        <input type="file" id="imgFile" accept="image/png,image/jpeg,image/svg+xml,.png,.jpg,.jpeg,.svg" multiple hidden>
+    </header>
+
+    <aside class="side left">
+        <section class="sec designs">
+            <div class="head">
+                <h3>Designs</h3>
+                <div class="bar">
+                    <button class="ib sm" id="newDesign" title="New design" aria-label="New design"><svg class="ic"><use href="#i-plus"></use></svg></button>
+                    <button class="ib sm" id="dupDesign" title="Duplicate design" aria-label="Duplicate design"><svg class="ic"><use href="#i-dup"></use></svg></button>
+                </div>
+            </div>
+            <ul class="list" id="designs">
+                <li class="skel"></li><li class="skel"></li>
+            </ul>
+        </section>
+        <div class="rs h" id="rsD" title="Drag to resize. Double-click to reset."></div>
+        <section class="sec items">
+            <div class="head">
+                <h3 title="Drop PNG, JPG or SVG files on the canvas. Double-click text to edit it. Double-click a group to work inside it.">Items</h3>
+                <div class="bar">
+                    <button class="ib sm" id="newGroupBtn" title="New empty group" aria-label="New empty group"><svg class="ic"><use href="#i-plus"></use></svg></button>
+                    <button class="ib sm" id="grpBtn" title="Group the selected items (Ctrl+G)" aria-label="Group"><svg class="ic"><use href="#i-group"></use></svg></button>
+                    <button class="ib sm" id="ungrpBtn" title="Ungroup the selected group (Ctrl+Shift+G)" aria-label="Ungroup"><svg class="ic"><use href="#i-ungroup"></use></svg></button>
+                </div>
+            </div>
+            <ul class="list" id="items">
+                <li class="skel"></li><li class="skel"></li><li class="skel"></li><li class="skel"></li>
+            </ul>
+        </section>
+    </aside>
+
+    <main class="center">
+        <div class="rs v l" id="rsL" title="Drag to resize. Double-click to reset."></div>
+        <div class="rs v r" id="rsR" title="Drag to resize. Double-click to reset."></div>
+        <div class="stagewrap" id="wrap">
+            <div id="stage">
+                <canvas id="back"></canvas>
+                <canvas id="c"></canvas>
+                <canvas id="guides"></canvas>
+            </div>
+            <div class="tools" id="tools" role="toolbar" aria-label="Tools" aria-orientation="vertical">
+                <button class="ib" id="toolSelect" title="Select (V)" aria-label="Select" aria-pressed="true"><svg class="ic"><use href="#i-select"></use></svg></button>
+                <button class="ib" id="toolNode" title="Edit points (A): drag points and handles of a drawn shape" aria-label="Edit points" aria-pressed="false"><svg class="ic"><use href="#i-node"></use></svg></button>
+                <button class="ib" id="toolPen" title="Pen (P): click for corners, drag for curves, click the first point to close, Enter to finish" aria-label="Pen" aria-pressed="false"><svg class="ic"><use href="#i-pen"></use></svg></button>
+                <button class="ib" id="toolPencil" title="Pencil (N): draw freehand; end near the start to close the shape" aria-label="Pencil" aria-pressed="false"><svg class="ic"><use href="#i-pencil"></use></svg></button>
+                <div class="sep"></div>
+                <button class="ib" id="addText" title="Add text (T)" aria-label="Add text"><svg class="ic"><use href="#i-text"></use></svg></button>
+                <button class="ib" id="addRect" title="Add rectangle (R)" aria-label="Add rectangle"><svg class="ic"><use href="#i-rect"></use></svg></button>
+                <button class="ib" id="addEllipse" title="Add ellipse (E)" aria-label="Add ellipse"><svg class="ic"><use href="#i-ellipse"></use></svg></button>
+                <button class="ib" id="addTri" title="Add triangle" aria-label="Add triangle"><svg class="ic"><use href="#i-tri"></use></svg></button>
+                <button class="ib" id="addPoly" title="Add polygon" aria-label="Add polygon"><svg class="ic"><use href="#i-polygon"></use></svg></button>
+                <button class="ib" id="addStar" title="Add star" aria-label="Add star"><svg class="ic"><use href="#i-star"></use></svg></button>
+                <button class="ib" id="addImage" title="Import image (Ctrl+I)" aria-label="Import image"><svg class="ic"><use href="#i-image"></use></svg></button>
+                <div class="sep"></div>
+                <button class="ib" id="maskLibBtn" title="Linked masks" aria-label="Linked masks" aria-expanded="false"><svg class="ic"><use href="#i-mask"></use></svg></button>
+                <div class="pop" id="lmPop" hidden></div>
+            </div>
+            <div class="enterbar" id="enterBar" hidden>
+                <span>Inside group <b id="enterName"></b></span>
+                <button class="btn" id="enterExit">Exit group</button>
+            </div>
+            <div class="enterbar toolopts" id="pencilBar" hidden>
+                <span>Pencil smoothness</span>
+                <select id="pencilSmooth" aria-label="Pencil smoothness">
+                    <option value="low">Low</option>
+                    <option value="medium" selected>Medium</option>
+                    <option value="high">High</option>
+                </select>
+            </div>
+            <div class="enterbar toolopts" id="nodeBar" hidden>
+                <span>Click a drawn shape, then drag its points or handles. Double-click a line to add a point, Alt-click a point for corner / smooth, Delete removes points.</span>
+                <button class="btn" id="nodeDone">Done</button>
+            </div>
+            <div class="enterbar" id="imgBar" hidden>
+                <span>Editing the image inside <b id="imgBarName"></b></span>
+                <button class="btn" id="imgBarDone">Done</button>
+            </div>
+            <nav class="crumbs" id="crumbs" aria-label="Mask levels" hidden></nav>
+            <div class="drop" id="drop">Drop images to add them as items</div>
+            <div class="stage-skel"><span class="skel"></span></div>
+        </div>
+        <div class="zoombar">
+            <span id="sizeInfo"></span>
+            <span class="bar">
+                <button class="ib sm" id="zOut" title="Zoom out (Ctrl+-)" aria-label="Zoom out"><svg class="ic"><use href="#i-minus"></use></svg></button>
+                <input type="number" id="zPct" min="1" max="6000" step="1" aria-label="Zoom percent" title="Zoom %">
+                <button class="ib sm" id="zIn" title="Zoom in (Ctrl+=)" aria-label="Zoom in"><svg class="ic"><use href="#i-plus"></use></svg></button>
+                <button class="btn" id="zFit" title="Fit (Ctrl+0)">Fit</button>
+                <button class="btn" id="z100" title="Actual size (Ctrl+1)">100%</button>
+            </span>
+        </div>
+    </main>
+
+    <aside class="side right">
+        <div class="skel-pane" aria-hidden="true">
+            <span class="skel bar short"></span><span class="skel box"></span><span class="skel box"></span>
+            <span class="skel bar short"></span><span class="skel box"></span><span class="skel box"></span><span class="skel box"></span>
+            <span class="skel bar short"></span><span class="skel box"></span>
+        </div>
+
+        <div id="canvasView">
+            <section class="sec mask-only">
+                <div class="head"><h3>Mask</h3></div>
+                <p class="note">You are editing a mask. White shows the item, black hides it, grays are in between. Use the toolbar and the item settings as on the canvas; Done or Esc goes back.</p>
+                <div class="row">
+                    <label class="wide" title="Value of the mask where it has no shapes: 0 is black (hide), 1 is white (show)">Background
+                        <input type="range" id="mkBg" min="0" max="1" step="0.01" value="0">
+                    </label>
+                    <label>Value<input type="number" id="mkBgN" min="0" max="1" step="0.05" value="0"></label>
+                    <button class="ib" id="mkBgEye" title="Hide the background to see what is behind the mask (view only)" aria-label="Hide the mask background" aria-pressed="false"><svg class="ic"><use href="#i-eye"></use></svg></button>
+                </div>
+            </section>
+            <section class="sec design-only" id="optCanvas">
+                <div class="head"><h3>Canvas</h3></div>
+                <div id="cnFields"></div>
+            </section>
+
+            <section class="sec design-only" id="optSides">
+                <div class="head">
+                    <h3 title="Each side has its own items, for example the front and back of a shirt">Sides</h3>
+                    <div class="bar">
+                        <button class="ib sm" id="sideAdd" title="Add a side" aria-label="Add a side"><svg class="ic"><use href="#i-plus"></use></svg></button>
+                        <button class="ib sm" id="sideRename" title="Rename the open side" aria-label="Rename the open side"><svg class="ic"><use href="#i-edit"></use></svg></button>
+                        <button class="ib sm" id="sideRemove" title="Remove the open side" aria-label="Remove the open side"><svg class="ic"><use href="#i-trash"></use></svg></button>
+                    </div>
+                </div>
+                <div class="seg" id="sideSeg" role="group" aria-label="Side"></div>
+            </section>
+
+            <section class="sec design-only">
+                <div class="head"><h3>Background</h3></div>
+                <div class="row">
+                    <label class="inline"><input type="checkbox" id="bgOn"> Fill</label>
+                    <label><input type="color" id="bgColor" aria-label="Background color"></label>
+                </div>
+            </section>
+
+            <section class="sec">
+                <div class="head"><h3 title="Guides, grid and the mockup are for your eyes only. They never appear in exports. Content outside the print area is cut off at export.">Guides</h3></div>
+                <div class="row checks">
+                    <label class="inline"><input type="checkbox" id="gSafe" checked> Safe area</label>
+                    <label class="inline" id="gBleedL"><input type="checkbox" id="gBleed" checked> Bleed &amp; trim</label>
+                    <label class="inline" id="gMockL"><input type="checkbox" id="gMock" checked> Mockup</label>
+                    <label class="inline"><input type="checkbox" id="gGrid"> Grid</label>
+                </div>
+                <div class="row">
+                    <label><span>Grid spacing (<span class="unit">mm</span>)</span><input type="number" id="gridSize" data-len data-min="0.5" data-max="100" value="5"></label>
+                </div>
+                <div class="row checks">
+                    <label class="inline" title="Hold Alt while dragging to skip snapping"><input type="checkbox" id="snapObj" checked> Snap to items</label>
+                    <label class="inline"><input type="checkbox" id="snapGrid"> Snap to grid</label>
+                </div>
+            </section>
+
+            <section class="sec design-only">
+                <div class="head"><h3>Export</h3></div>
+                <div class="row" id="expBleedL">
+                    <label class="inline"><input type="checkbox" id="expBleed"> Include bleed</label>
+                </div>
+                <div class="grid4">
+                    <button class="btn primary" data-x="png">PNG</button>
+                    <button class="btn primary" data-x="jpg">JPG</button>
+                    <button class="btn primary" data-x="svg">SVG</button>
+                    <button class="btn primary" data-x="pdf">PDF</button>
+                </div>
+                <button class="btn wide" id="cutLine">Cut line (SVG)</button>
+                <p class="note" id="expInfo"></p>
+            </section>
+        </div>
+
+        <div id="selPanel" hidden>
+            <section class="sec">
+                <div class="head"><h3>Item <span class="nm" id="selName"></span></h3></div>
+                <div class="row" id="lockNote" hidden>
+                    <p class="note">This item is locked.</p>
+                    <button class="btn" id="unlockBtn">Unlock</button>
+                </div>
+            </section>
+
+            <section class="sec">
+                <div class="head">
+                    <h3 title="0, 0 is the center of the print area. X goes right, Y goes down. The position is the item's center.">Transform</h3>
+                    <label class="check" title="Stop moving, scaling and rotating this item by accident. Everything else stays editable."><input type="checkbox" id="pXlock"> Lock transform</label>
+                </div>
+                <div class="row">
+                    <label><span>X (<span class="unit">mm</span>)</span><input type="number" id="pX" data-len></label>
+                    <label><span>Y (<span class="unit">mm</span>)</span><input type="number" id="pY" data-len></label>
+                </div>
+                <div class="row">
+                    <label><span>W (<span class="unit">mm</span>)</span><input type="number" id="pW" data-len data-min="0.5"></label>
+                    <label><span>H (<span class="unit">mm</span>)</span><input type="number" id="pH" data-len data-min="0.5"></label>
+                    <label class="inline" title="Keep the ratio"><input type="checkbox" id="pRatio" checked> Ratio</label>
+                </div>
+                <div class="row">
+                    <label>Rotation (&deg;)<input type="number" id="pRot" step="1"></label>
+                    <label>Opacity<input type="range" id="pOp" min="0" max="100"></label>
+                    <div class="ibs">
+                        <button class="ib" id="fH" title="Flip horizontally" aria-label="Flip horizontally"><svg class="ic"><use href="#i-flipH"></use></svg></button>
+                        <button class="ib" id="fV" title="Flip vertically" aria-label="Flip vertically"><svg class="ic"><use href="#i-flipV"></use></svg></button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="sec">
+                <div class="head"><h3>Align</h3></div>
+                <div class="row">
+                    <label class="wide">Align to
+                        <select id="alignTo">
+                            <option value="area">Print area</option>
+                            <option value="sel">Selection</option>
+                            <option value="item" title="Inside a mask: the item the mask belongs to">Masked item</option>
+                        </select>
+                    </label>
+                </div>
+                <div class="ibs boxed">
+                    <button class="ib" id="aL" title="Align left" aria-label="Align left"><svg class="ic"><use href="#i-alignL"></use></svg></button>
+                    <button class="ib" id="aC" title="Align horizontal center" aria-label="Align horizontal center"><svg class="ic"><use href="#i-alignC"></use></svg></button>
+                    <button class="ib" id="aR" title="Align right" aria-label="Align right"><svg class="ic"><use href="#i-alignR"></use></svg></button>
+                    <button class="ib" id="aT" title="Align top" aria-label="Align top"><svg class="ic"><use href="#i-alignT"></use></svg></button>
+                    <button class="ib" id="aM" title="Align vertical middle" aria-label="Align vertical middle"><svg class="ic"><use href="#i-alignM"></use></svg></button>
+                    <button class="ib" id="aB" title="Align bottom" aria-label="Align bottom"><svg class="ic"><use href="#i-alignB"></use></svg></button>
+                </div>
+            </section>
+
+            <section class="sec">
+                <div class="head"><h3>Arrange</h3></div>
+                <div class="ibs boxed">
+                    <button class="ib" id="oFront" title="Bring to front" aria-label="Bring to front"><svg class="ic"><use href="#i-front"></use></svg></button>
+                    <button class="ib" id="oUp" title="Bring forward" aria-label="Bring forward"><svg class="ic"><use href="#i-forward"></use></svg></button>
+                    <button class="ib" id="oDown" title="Send backward" aria-label="Send backward"><svg class="ic"><use href="#i-backward"></use></svg></button>
+                    <button class="ib" id="oBack" title="Send to back" aria-label="Send to back"><svg class="ic"><use href="#i-back"></use></svg></button>
+                    <button class="ib" id="oDup" title="Duplicate (Ctrl+D)" aria-label="Duplicate"><svg class="ic"><use href="#i-dup"></use></svg></button>
+                    <button class="ib" id="oDel" title="Delete (Del)" aria-label="Delete"><svg class="ic"><use href="#i-trash"></use></svg></button>
+                </div>
+            </section>
+
+            <section class="sec" id="txtPanel">
+                <div class="head"><h3>Text</h3></div>
+                <div class="row">
+                    <label class="wide">Content<input type="text" id="tText" maxlength="120"></label>
+                </div>
+                <div class="row">
+                    <label class="grow2">Font<select id="tFont"></select></label>
+                    <label>Size (pt)<input type="number" id="tSize" min="2" max="600" step="0.5"></label>
+                </div>
+                <div class="row">
+                    <label>Fill<input type="color" id="tFill"></label>
+                </div>
+                <div class="row">
+                    <label>Outline<input type="color" id="tStroke"></label>
+                    <label><span>Outline (<span class="unit">mm</span>)</span><input type="number" id="tStrokeW" data-len data-min="0" data-max="10"></label>
+                </div>
+                <div class="seg" id="tAlign">
+                    <button data-a="left">Left</button>
+                    <button data-a="center">Center</button>
+                    <button data-a="right">Right</button>
+                </div>
+                <div class="row">
+                    <label class="inline"><input type="checkbox" id="cOn"> Curve text</label>
+                </div>
+                <div class="sec-in" id="curvePanel">
+                    <div class="row">
+                        <label class="wide">Curve method
+                            <select id="cMode">
+                                <option value="arc">Arc</option>
+                                <option value="points">Two points</option>
+                                <option value="ellipse">Ellipse item</option>
+                            </select>
+                        </label>
+                    </div>
+                    <div class="row" id="cmRef">
+                        <label class="grow2">Ellipse item<select id="cRef"></select></label>
+                        <button class="btn" id="cUnlink" title="Keep the text where it is and edit the arc by hand">Unlink</button>
+                    </div>
+                    <div class="row" id="cmArc">
+                        <label>Arc (&deg;)<input type="number" id="cArc" min="5" max="360" step="1"></label>
+                        <label>Start (&deg;)<input type="number" id="cStart" min="0" max="360" step="1"></label>
+                    </div>
+                    <div class="row" id="cmDir">
+                        <label class="wide">Text side
+                            <select id="cDir">
+                                <option value="out" title="Reads clockwise">Outside</option>
+                                <option value="in" title="Reads counter-clockwise">Inside</option>
+                            </select>
+                        </label>
+                    </div>
+                    <div class="row" id="cmPts">
+                        <label><span>Bend (<span class="unit">mm</span>)</span><input type="number" id="cBend" data-len></label>
+                    </div>
+                    <div class="row" id="cFollowRow">
+                        <label class="inline"><input type="checkbox" id="cFollow"> Follow pin edge</label>
+                    </div>
+                    <div class="row" id="cPadRow">
+                        <label><span>Padding (<span class="unit">mm</span>)</span><input type="number" id="cPad" data-len data-min="0" data-max="30"></label>
+                    </div>
+                    <div class="row">
+                        <label><span>Center X (<span class="unit">mm</span>)</span><input type="number" id="cCx" data-len></label>
+                        <label><span>Center Y (<span class="unit">mm</span>)</span><input type="number" id="cCy" data-len></label>
+                    </div>
+                    <p class="note" id="cHint"></p>
+                </div>
+            </section>
+
+            <section class="sec" id="imgPanel">
+                <div class="head"><h3>Image</h3></div>
+                <div class="row">
+                    <label class="inline"><input type="checkbox" id="oOn"> Outline following the shape</label>
+                </div>
+                <div class="row" id="oRow">
+                    <label><span>Thickness (<span class="unit">mm</span>)</span><input type="number" id="oW" data-len data-min="0.1" data-max="10"></label>
+                    <label class="wide">Color<input type="color" id="oC"></label>
+                    <label class="wide">Corners
+                        <select id="oR">
+                            <option value="round">Rounded</option>
+                            <option value="sharp">Sharp</option>
+                        </select>
+                    </label>
+                </div>
+                <div class="row">
+                    <label class="inline"><input type="checkbox" id="iSmooth"> Smooth scaling</label>
+                </div>
+            </section>
+
+            <section class="sec" id="shapePanel">
+                <div class="head"><h3>Shape</h3></div>
+                <div class="row">
+                    <label>Fill<input type="color" id="sFill"></label>
+                </div>
+                <div class="row">
+                    <label>Outline<input type="color" id="sStroke"></label>
+                    <label><span>Outline (<span class="unit">mm</span>)</span><input type="number" id="sStrokeW" data-len data-min="0" data-max="10"></label>
+                </div>
+                <div class="row" id="sRadRow">
+                    <label><span>Corner radius (<span class="unit">mm</span>)</span><input type="number" id="sRadius" data-len data-min="0"></label>
+                </div>
+                <div class="row" id="sSidesRow">
+                    <label>Sides<input type="number" id="sSides" min="3" max="24" step="1"></label>
+                </div>
+                <div class="row" id="sStarRow">
+                    <label>Points<input type="number" id="sStarPts" min="3" max="30" step="1"></label>
+                    <label title="Inner corners, as a share of the outer size">Inner radius (%)<input type="number" id="sStarIn" min="5" max="95" step="1"></label>
+                </div>
+                <div class="row" id="sPathRow">
+                    <button class="btn wide" id="sEditPts" title="Edit the points of this shape (A)">Edit points</button>
+                    <button class="btn wide" id="sToPath" title="Turn this shape into a drawn shape whose points can be edited">Convert to path</button>
+                </div>
+            </section>
+
+            <section class="sec" id="maskPanel">
+                <div class="head">
+                    <h3 title="White areas of a mask show the item, black and transparent areas hide it.">Masks</h3>
+                    <select id="mkOp" aria-label="Mask operation" title="How the masks of this item combine">
+                        <option value="multiply" title="Every mask hides where it is black">Multiply</option>
+                        <option value="chain" title="Each mask decides where the mask above it acts">Chain</option>
+                    </select>
+                    <button class="btn" id="mkAdd" aria-haspopup="menu"><svg class="ic"><use href="#i-plus"></use></svg>Add mask</button>
+                </div>
+                <ul class="mklist" id="mkList"></ul>                <p class="note" id="mkEmpty">No masks on this item.</p>
+                <div class="row" id="mkMulti"><button class="btn wide" id="mkApply" title="The top item becomes a mask of each item below it">Mask with top item</button></div>
+                <p class="note" id="mkHint"></p>
+            </section>
+        </div>
+    </aside>
+</div>
+
+<dialog id="expDlg" aria-labelledby="xTitle">
+    <div class="dlg">
+        <h2 id="xTitle">Export</h2>
+        <div class="row">
+            <label class="wide">Format
+                <select id="xFmt">
+                    <option value="png">PNG</option>
+                    <option value="jpg">JPG</option>
+                    <option value="svg">SVG</option>
+                    <option value="pdf">PDF</option>
+                </select>
+            </label>
+        </div>
+        <div class="row" id="xDpiRow">
+            <label>Resolution (DPI)<input type="number" id="xDpi" min="1" max="100000" step="1"></label>
+            <div class="chips" id="xPresets" role="group" aria-label="DPI presets">
+                <button type="button" class="btn" data-dpi="150">150</button>
+                <button type="button" class="btn" data-dpi="300">300</button>
+                <button type="button" class="btn" data-dpi="600">600</button>
+                <button type="button" class="btn" data-dpi="1200">1200</button>
+            </div>
+        </div>
+        <div class="row" id="xSizeRow">
+            <label>Width (px)<input type="number" id="xW" min="1" step="1"></label>
+            <label class="inline linkbox"><input type="checkbox" id="xLink" checked> Link</label>
+            <label>Height (px)<input type="number" id="xH" min="1" step="1"></label>
+        </div>
+        <p class="sizeinfo" id="xSizeInfo"></p>
+        <label id="xJbgL">JPG background<input type="color" id="xJbg" value="#ffffff"></label>
+        <label id="xQL">JPG quality: <b id="xQv">95</b><input type="range" id="xQ" min="1" max="100" value="95"></label>
+        <div class="row" id="xTextL">
+            <label class="wide">Text in SVG
+                <select id="xText">
+                    <option value="live">Live text</option>
+                    <option value="image">Text as image</option>
+                </select>
+            </label>
+        </div>
+        <label class="inline" id="xBleedL"><input type="checkbox" id="xBleed"> Include bleed</label>
+        <label class="inline" id="xPdfMaskL" title="Keeps masks as PDF soft masks instead of bitmaps. Check the result with Test export and in your PDF viewer."><input type="checkbox" id="xPdfMask"> Vector masks in PDF (experimental)</label>
+        <p class="note" id="xInfo"></p>
+        <ul class="warns" id="xWarn"></ul>
+        <ul class="warns" id="xTestOut"></ul>
+        <div class="row dlgbtns">
+            <button class="btn" id="xTest">Test export</button>
+            <button class="btn" id="xCancel">Cancel</button>
+            <button class="btn primary" id="xGo">Export</button>
+        </div>
+    </div>
+</dialog>
+
+<dialog id="lmSaveDlg" aria-labelledby="lmSaveTitle">
+    <form class="dlg" method="dialog">
+        <h2 id="lmSaveTitle">Save as linked mask</h2>
+        <p class="note">Every item that uses a linked mask changes when you edit it.</p>
+        <label>Name<input type="text" id="lmName" maxlength="60" required></label>
+        <label>Available in
+            <select id="lmScope">
+                <option value="local">This design</option>
+                <option value="global">All designs</option>
+            </select>
+        </label>
+        <div class="row dlgbtns">
+            <button class="btn" value="cancel" formnovalidate>Cancel</button>
+            <button class="btn primary" value="ok">Save</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog id="lmImportDlg" aria-labelledby="lmImportTitle">
+    <div class="dlg">
+        <h2 id="lmImportTitle">Linked masks in this design</h2>
+        <p class="note">This design uses linked masks you don't have yet. Uncheck the ones you don't want to keep linked. Imported linked masks are saved in this design.</p>
+        <ul class="checklist" id="lmImportList"></ul>
+        <div class="row dlgbtns center">
+            <button class="btn primary" id="lmImportLinked">Import with linked masks</button>
+            <button class="btn" id="lmImportRegular">Import as regular masks</button>
+        </div>
+    </div>
+</dialog>
+
+<dialog id="canvasDlg" aria-labelledby="canvasTitle">
+    <form class="dlg" method="dialog">
+        <h2 id="canvasTitle">Canvas size</h2>
+        <p class="note">Changes the print area. Items keep their size. The anchor is the point of the print area that stays in place.</p>
+        <div class="row">
+            <label><span>Width (<span class="unit">mm</span>)</span><input type="number" id="cvW" data-len></label>
+            <label><span>Height (<span class="unit">mm</span>)</span><input type="number" id="cvH" data-len></label>
+        </div>
+        <div class="anchorrow">
+            <span class="note">Anchor</span>
+            <div class="anchor" id="cvAnchor" role="group" aria-label="Anchor"></div>
+        </div>
+        <p class="note" id="cvLimits"></p>
+        <div class="row dlgbtns">
+            <button class="btn" value="cancel" formnovalidate>Cancel</button>
+            <button class="btn primary" value="ok">Resize</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog id="designDlg" aria-labelledby="designTitle">
+    <form class="dlg" method="dialog">
+        <h2 id="designTitle">Design size</h2>
+        <p class="note">Scales the print area and every item on it. Bleed, the die-cut border and the safe area stay the same.</p>
+        <div class="row">
+            <label><span>Width (<span class="unit">mm</span>)</span><input type="number" id="dsW" data-len></label>
+            <label><span>Height (<span class="unit">mm</span>)</span><input type="number" id="dsH" data-len></label>
+        </div>
+        <label class="inline"><input type="checkbox" id="dsLock" checked> Lock aspect</label>
+        <p class="note" id="dsLimits"></p>
+        <div class="row dlgbtns">
+            <button class="btn" value="cancel" formnovalidate>Cancel</button>
+            <button class="btn primary" value="ok">Scale</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog id="dsetDlg" aria-labelledby="dsetTitle">
+    <form class="dlg" method="dialog">
+        <h2 id="dsetTitle">Design settings</h2>
+        <p class="note">The unit every size of this design is shown in. Changing it doesn't change the design's size.</p>
+        <div id="dsetUnits"></div>
+        <p class="note" id="dsetInfo"></p>
+        <div class="row dlgbtns">
+            <button class="btn" value="cancel" formnovalidate>Cancel</button>
+            <button class="btn primary" value="ok">Apply</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog id="newDlg" class="wide" aria-labelledby="newTitle">
+    <div class="dlg">
+        <div class="newhead">
+            <h2 id="newTitle">New design</h2>
+            <div class="seg newtabs" id="newTabs" role="tablist" aria-label="Preset categories"></div>
+        </div>
+        <div class="row psaved" id="newSavedBar" hidden>
+            <span class="note">Your presets are saved in this browser. Export one with its export button to keep a copy or use it elsewhere.</span>
+            <button class="btn" id="presetImport">Import…</button>
+            <input type="file" id="presetFile" accept=".json,application/json" hidden>
+        </div>
+        <div class="pgrid" id="newGrid" role="listbox" aria-label="Presets"></div>
+        <div class="cfields newset" id="newSet" hidden>
+            <div class="sethead">
+                <div class="settitle">
+                    <b id="newSetTitle"></b>
+                    <span class="note" id="newSetNote"></span>
+                </div>
+                <button class="btn" id="newReset" title="Go back to the preset's settings">Reset</button>
+            </div>
+            <div class="setbody">
+                <div class="cfields">
+                    <div class="row" id="newPresetNameRow">
+                        <label class="wide">Preset name<input type="text" id="newPresetName" maxlength="60"></label>
+                    </div>
+                    <div id="nwFields"></div>
+                </div>
+                <figure class="cpreview">
+                    <div class="cpview" id="newPreview"></div>
+                    <figcaption class="note" id="newPreviewSize"></figcaption>
+                    <div class="cplegend note" id="newLegend"></div>
+                </figure>
+            </div>
+        </div>
+        <div class="row dlgbtns">
+            <label class="newname" id="newNameL">Design name<input type="text" id="newName" maxlength="60"></label>
+            <button class="btn" id="newBack" title="Back to the presets" hidden>Back</button>
+            <button class="btn" id="newCancel">Cancel</button>
+            <button class="btn primary" id="newCreate">Create</button>
+        </div>
+    </div>
+</dialog>
+
+<dialog id="confirmDlg" aria-labelledby="confirmTitle">
+    <form class="dlg" method="dialog">
+        <h2 id="confirmTitle"></h2>
+        <p class="note" id="confirmText"></p>
+        <div class="row dlgbtns">
+            <button class="btn" value="cancel" formnovalidate>Cancel</button>
+            <button class="btn primary" value="ok" id="confirmOk">OK</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog id="helpDlg" aria-labelledby="helpTitle">
+    <div class="dlg">
+        <h2 id="helpTitle">Keyboard shortcuts</h2>
+        <dl class="keys" id="helpKeys"></dl>
+        <div class="row dlgbtns"><button class="btn primary" data-close>Close</button></div>
+    </div>
+</dialog>
+
+<dialog id="aboutDlg" aria-labelledby="aboutTitle">
+    <div class="dlg">
+        <h2 id="aboutTitle">About</h2>
+        <p id="aboutText"></p>
+        <p class="note">Everything runs in your browser. Designs are saved in this browser and in the files you download.</p>
+        <div class="row dlgbtns"><button class="btn primary" data-close>Close</button></div>
+    </div>
+</dialog>
+
+<div class="msg" id="msg" role="status" aria-live="polite"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js" integrity="sha384-sLpuECXYCB5TUyTbC06pftm/rgurDambREZmV4eRHwEqJzCQtU6lxI2Ve00z4XW5" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/svg2pdf.js@2.2.4/dist/svg2pdf.umd.min.js" integrity="sha384-HoxAKaOOcVifYbcey45SDVl9ja1q3b04qwykef9f6tzQAkkmNNGH3lclNdTquUX9" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js" integrity="sha384-DT0Ls0mO7JmjTnT+oBuMhEJzYJO1zUqzuuMXNdnOmOQRIpN2BgSjvBV/j50NngIT" crossorigin="anonymous"></script>
+<script src="src/js/ui/icons.js"></script>
+<script src="src/js/core/constants.js"></script>
+<script src="src/js/core/units.js"></script>
+<script src="src/js/core/utils.js"></script>
+<script src="src/js/core/state.js"></script>
+<script src="src/js/core/geometry.js"></script>
+<script src="src/js/design/items/query.js"></script>
+<script src="src/js/design/items/background.js"></script>
+<script src="src/js/design/items/create.js"></script>
+<script src="src/js/design/items/import.js"></script>
+<script src="src/js/design/items/lock.js"></script>
+<script src="src/js/design/items/edit.js"></script>
+<script src="src/js/design/items/clipboard.js"></script>
+<script src="src/js/design/groups/model.js"></script>
+<script src="src/js/design/groups/scene.js"></script>
+<script src="src/js/design/groups/operations.js"></script>
+<script src="src/js/design/selection/selection.js"></script>
+<script src="src/js/design/masks/frames.js"></script>
+<script src="src/js/design/masks/modifiers.js"></script>
+<script src="src/js/design/masks/library.js"></script>
+<script src="src/js/design/masks/levels.js"></script>
+<script src="src/js/design/masks/masks.js"></script>
+<script src="src/js/design/paints/color.js"></script>
+<script src="src/js/design/paints/gradients.js"></script>
+<script src="src/js/design/paints/paint.js"></script>
+<script src="src/js/design/images/image-fill.js"></script>
+<script src="src/js/design/images/outline.js"></script>
+<script src="src/js/design/text/fonts.js"></script>
+<script src="src/js/design/text/curved-text.js"></script>
+<script src="src/js/design/text/curves.js"></script>
+<script src="src/js/design/vector/nodes.js"></script>
+<script src="src/js/design/vector/shapes.js"></script>
+<script src="src/js/design/vector/convert.js"></script>
+<script src="src/js/design/transform/snap.js"></script>
+<script src="src/js/design/transform/align.js"></script>
+<script src="src/js/design/render/scratch.js"></script>
+<script src="src/js/design/render/scene-render.js"></script>
+<script src="src/js/design/render/scene-patches.js"></script>
+<script src="src/js/design/render/image-render.js"></script>
+<script src="src/js/design/render/scale-handles.js"></script>
+<script src="src/js/design/render/vector-path.js"></script>
+<script src="src/js/design/history/snapshot.js"></script>
+<script src="src/js/design/history/history.js"></script>
+<script src="src/js/design/project/options.js"></script>
+<script src="src/js/design/canvas/presets.js"></script>
+<script src="src/js/design/canvas/sides.js"></script>
+<script src="src/js/design/project/project-file.js"></script>
+<script src="src/js/design/project/autosave.js"></script>
+<script src="src/js/design/project/designs.js"></script>
+<script src="src/js/design/project/canvas-size.js"></script>
+<script src="src/js/design/export/file-dpi.js"></script>
+<script src="src/js/design/export/raster.js"></script>
+<script src="src/js/design/export/vector.js"></script>
+<script src="src/js/design/export/svg-effects.js"></script>
+<script src="src/js/design/export/size-checks.js"></script>
+<script src="src/js/design/export/export.js"></script>
+<script src="src/js/ui/toast.js"></script>
+<script src="src/js/ui/confirm.js"></script>
+<script src="src/js/ui/loading.js"></script>
+<script src="src/js/ui/controls.js"></script>
+<script src="src/js/ui/number-inputs.js"></script>
+<script src="src/js/ui/units.js"></script>
+<script src="src/js/ui/canvas-view/stage.js"></script>
+<script src="src/js/ui/canvas-view/guides.js"></script>
+<script src="src/js/ui/canvas-view/zoom.js"></script>
+<script src="src/js/ui/canvas-view/curve-handles.js"></script>
+<script src="src/js/ui/canvas-view/gradient-handles.js"></script>
+<script src="src/js/ui/canvas-view/bars.js"></script>
+<script src="src/js/ui/tools/tools.js"></script>
+<script src="src/js/ui/tools/pen.js"></script>
+<script src="src/js/ui/tools/pencil.js"></script>
+<script src="src/js/ui/tools/node-edit.js"></script>
+<script src="src/js/ui/header/header.js"></script>
+<script src="src/js/ui/canvas-fields/canvas-fields.js"></script>
+<script src="src/js/ui/canvas-options/canvas-options.js"></script>
+<script src="src/js/ui/presets/new-design.js"></script>
+<script src="src/js/ui/design-settings/design-settings.js"></script>
+<script src="src/js/ui/canvas-size/canvas-size.js"></script>
+<script src="src/js/ui/design-list/design-list.js"></script>
+<script src="src/js/ui/item-list/item-list.js"></script>
+<script src="src/js/ui/properties/properties.js"></script>
+<script src="src/js/ui/properties/extra-props.js"></script>
+<script src="src/js/ui/curve-panel/curve-panel.js"></script>
+<script src="src/js/ui/mask-panel/mask-panel.js"></script>
+<script src="src/js/ui/mask-panel/mask-edit.js"></script>
+<script src="src/js/ui/mask-library/mask-library.js"></script>
+<script src="src/js/ui/mask-library/mask-import.js"></script>
+<script src="src/js/ui/paint-field/paint-field.js"></script>
+<script src="src/js/ui/image-edit/image-edit.js"></script>
+<script src="src/js/ui/export-dialog/export-dialog.js"></script>
+<script src="src/js/ui/export-dialog/test-export.js"></script>
+<script src="src/js/ui/export-dialog/run-export.js"></script>
+<script src="src/js/ui/project-io.js"></script>
+<script src="src/js/ui/panels/resize.js"></script>
+<script src="src/js/ui/menu-bar/menu-bar.js"></script>
+<script src="src/js/ui/bindings.js"></script>
+<script src="src/js/ui/main.js"></script>
+</body>
+</html>

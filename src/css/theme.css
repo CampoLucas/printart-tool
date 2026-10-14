@@ -1,0 +1,93 @@
+:root {
+    --bg: #17181b;
+    --panel: #1e1f23;
+    --raised: #26282d;
+    --hover: #2b2d33;
+    --stage: #111214;
+    --ink: #e6e7ea;
+    --muted: #8b9099;
+    --line: #2f3137;
+    --accent: #4c8dff;
+    --accent-ink: #ffffff;
+    --accent-soft: rgba(76, 141, 255, .16);
+    --danger: #ff5d5d;
+    --ok: #3fcf8e;
+    --safe: #3fcf8e;
+    --bleedc: #ff5d5d;
+    --trim: #6aa0ff;
+    --check1: #26282c;
+    --check2: #1d1f22;
+    --shadow: 0 8px 24px rgba(0, 0, 0, .45);
+    --skel: #26282d;
+    --skel-hi: #33363c;
+
+    --ui: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+
+    --s1: 4px;
+    --s2: 8px;
+    --s3: 12px;
+    --s4: 16px;
+    --s5: 24px;
+    --fs-xs: 11px;
+    --fs-sm: 12px;
+    --fs-md: 13px;
+    --fs-lg: 15px;
+    --r1: 4px;
+    --r2: 6px;
+    --ctl-h: 26px;
+
+    color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+    --bg: #f3f4f6;
+    --panel: #ffffff;
+    --raised: #f7f8fa;
+    --hover: #eceef1;
+    --stage: #e3e5e9;
+    --ink: #1b1d21;
+    --muted: #636873;
+    --line: #dcdfe4;
+    --accent: #2f6fe4;
+    --accent-ink: #ffffff;
+    --accent-soft: rgba(47, 111, 228, .12);
+    --danger: #d6403a;
+    --ok: #13865a;
+    --safe: #13865a;
+    --bleedc: #d6403a;
+    --trim: #2f5de0;
+    --check1: #f4f5f7;
+    --check2: #e3e5e9;
+    --shadow: 0 8px 24px rgba(20, 24, 32, .16);
+    --skel: #e9ebee;
+    --skel-hi: #f6f7f9;
+    color-scheme: light;
+}
+
+@media (prefers-color-scheme: light) {
+    :root[data-theme="system"] {
+        --bg: #f3f4f6;
+        --panel: #ffffff;
+        --raised: #f7f8fa;
+        --hover: #eceef1;
+        --stage: #e3e5e9;
+        --ink: #1b1d21;
+        --muted: #636873;
+        --line: #dcdfe4;
+        --accent: #2f6fe4;
+        --accent-ink: #ffffff;
+        --accent-soft: rgba(47, 111, 228, .12);
+        --danger: #d6403a;
+        --ok: #13865a;
+        --safe: #13865a;
+        --bleedc: #d6403a;
+        --trim: #2f5de0;
+        --check1: #f4f5f7;
+        --check2: #e3e5e9;
+        --shadow: 0 8px 24px rgba(20, 24, 32, .16);
+        --skel: #e9ebee;
+        --skel-hi: #f6f7f9;
+        color-scheme: light;
+    }
+}

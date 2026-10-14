@@ -1,0 +1,254 @@
+.app {
+    --lw: 240px;
+    --rw: 300px;
+    --dh: 160px;
+    display: grid;
+    grid-template-columns: var(--lw) minmax(0, 1fr) var(--rw);
+    grid-template-rows: auto minmax(0, 1fr);
+    height: 100%;
+    min-height: 0;
+}
+
+.top {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: var(--s3);
+    height: 38px;
+    padding: 0 var(--s2) 0 var(--s3);
+    background: var(--panel);
+    border-bottom: 1px solid var(--line);
+    position: relative;
+    z-index: 30;
+}
+
+.brand {
+    font-weight: 700;
+    font-size: var(--fs-md);
+    letter-spacing: .02em;
+    white-space: nowrap;
+}
+
+.spacer {
+    flex: 1;
+}
+
+.bar {
+    display: flex;
+    align-items: center;
+    gap: var(--s1);
+}
+
+.side {
+    position: relative;
+    min-height: 0;
+    min-width: 0;
+    background: var(--panel);
+    display: flex;
+    flex-direction: column;
+}
+
+.side.left {
+    border-right: 1px solid var(--line);
+}
+
+.side.right {
+    border-left: 1px solid var(--line);
+    overflow-y: auto;
+}
+
+.side.left > .sec {
+    min-height: 0;
+}
+
+.side.left > .sec.designs {
+    flex: 0 0 var(--dh);
+}
+
+.side.left > .sec.items {
+    flex: 1 1 auto;
+}
+
+.sec {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s2);
+    padding: var(--s3);
+    border-bottom: 1px solid var(--line);
+    min-width: 0;
+}
+
+.sec:last-child {
+    border-bottom: 0;
+}
+
+.sec > .head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s2);
+    min-height: 20px;
+}
+
+.sec > .head h3 {
+    margin: 0;
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.sec > .head h3 .nm {
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--ink);
+    font-weight: 500;
+    margin-left: var(--s1);
+}
+
+.sec-in {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s2);
+    padding-left: var(--s2);
+    border-left: 2px solid var(--line);
+}
+
+.sub {
+    margin: 0;
+    font-size: var(--fs-xs);
+    color: var(--muted);
+}
+
+.row {
+    display: flex;
+    gap: var(--s2);
+    align-items: flex-end;
+    flex-wrap: wrap;
+    min-width: 0;
+}
+
+.row > label {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s1);
+    font-size: var(--fs-xs);
+    color: var(--muted);
+    min-width: 0;
+    flex: 1 1 70px;
+}
+
+.row > label.wide {
+    flex: 1 1 100%;
+}
+
+.row > label.grow2 {
+    flex: 2 1 120px;
+}
+
+.row > label.inline, .check {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--s2);
+    font-size: var(--fs-md);
+    color: var(--ink);
+    flex: 0 1 auto;
+}
+
+.row.checks {
+    gap: var(--s2) var(--s4);
+    align-items: center;
+}
+
+.center {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+}
+
+.rs {
+    position: absolute;
+    z-index: 10;
+    background: transparent;
+    touch-action: none;
+}
+
+.rs:hover, .rs.on {
+    background: var(--accent);
+}
+
+.rs.v {
+    top: 0;
+    bottom: 0;
+    width: 5px;
+    cursor: col-resize;
+}
+
+.center > .rs.v.l {
+    left: -3px;
+}
+
+.center > .rs.v.r {
+    right: -3px;
+}
+
+.rs.h {
+    left: 0;
+    right: 0;
+    height: 5px;
+    margin-top: -3px;
+    cursor: row-resize;
+    position: relative;
+}
+
+body.resizing, body.resizing * {
+    user-select: none;
+    cursor: inherit;
+}
+
+@media (max-width: 980px) {
+    html, body {
+        height: auto;
+    }
+
+    .app {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto auto auto auto;
+        height: auto;
+    }
+
+    .top {
+        flex-wrap: wrap;
+        height: auto;
+        padding: var(--s1) var(--s2);
+    }
+
+    .center {
+        order: 2;
+    }
+
+    .stagewrap {
+        height: 62vh;
+    }
+
+    .side.left {
+        order: 3;
+        border-right: 0;
+    }
+
+    .side.right {
+        order: 4;
+        border-left: 0;
+        overflow: visible;
+    }
+
+    .rs {
+        display: none;
+    }
+}

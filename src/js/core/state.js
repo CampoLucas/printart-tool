@@ -1,0 +1,20 @@
+const app = {
+    designs: [],
+    cur: null,
+    ppm: null,
+    pan: null,
+    snap: { x: [], y: [] },
+    dragObj: null,
+    busy: false,
+    tool: 'select',
+    hist: [],
+    hi: -1,
+    imgs: {},
+    presets: [],
+    levels: [],
+    maskHist: {},
+    guides: { safe: true, bleed: true, mock: true },
+    settings: { snapItems: true, snapGrid: false, grid: false, gridSize: 5, alignTo: 'area', exportBleed: false },
+    v: null,
+    cv: null
+};
