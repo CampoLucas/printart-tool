@@ -15,6 +15,10 @@ const PAINT_CFG = {
         fb: '#17181b', key: 'stroke',
         apply: p => withSel(o => setObjPaint(o, 'stroke', p), { refresh: false, delay: 400 })
     },
+    glColor: {
+        fb: '#ffd75e', solid: true, key: 'fill',
+        apply: p => withSel(o => setObjPaint(o, 'fill', p), { refresh: false, delay: 400 })
+    },
     oC: { fb: '#ffffff', apply: p => setOutline({ color: p }) },
     bgColor: {
         fb: '#ffffff',
@@ -79,6 +83,7 @@ function paintField(id) {
     const wrap = mkEl('div', 'pf');
     const kind = mkEl('select', 'pk', '<option value="solid">Solid</option><option value="linear">Linear</option><option value="radial">Radial</option>');
     kind.setAttribute('aria-label', 'Paint type');
+    kind.hidden = !!cfg.solid;
     const bar = mkEl('button', 'gbar');
     bar.type = 'button';
     bar.title = 'Edit gradient';

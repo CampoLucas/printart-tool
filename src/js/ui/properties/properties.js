@@ -29,6 +29,7 @@ function refreshProps() {
         $('txtPanel').hidden = true;
         $('shapePanel').hidden = true;
         $('imgPanel').hidden = true;
+        $('glowPanel').hidden = true;
         return;
     }
 
@@ -45,6 +46,7 @@ function refreshProps() {
     $('txtPanel').hidden = !leaf || !isText(leaf);
     $('shapePanel').hidden = !leaf || !isShape(leaf);
     $('imgPanel').hidden = !leaf || leaf.type !== 'image';
+    $('glowPanel').hidden = !isGlow(leaf);
     if (multi) return;
 
     const r = o.getBoundingRect(true, true);
@@ -73,6 +75,7 @@ function refreshProps() {
         setLen($('sStrokeW'), (leaf.strokeWidth || 0) / K);
         syncShapeSettings(leaf);
     }
+    if (isGlow(leaf)) syncGlowProps(leaf);
 
     syncExtraProps(leaf);
 }
@@ -86,6 +89,7 @@ function syncShapeSettings(o) {
     $('sEditPts').hidden = o.type !== 'vector-path';
     $('sToPath').hidden = !canConvertToPath(o);
     $('sPathRow').hidden = $('sEditPts').hidden && $('sToPath').hidden;
+    syncOrnamentProps(o);
 
     if (o.type === 'rect') setLen($('sRadius'), rectRadius(o));
     if (kind === 'polygon') $('sSides').value = o.sides;

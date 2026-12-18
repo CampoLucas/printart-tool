@@ -33,6 +33,9 @@ function bindUI() {
     bind('addEllipse', 'click', () => addShape('ellipse'));
     bind('addTri', 'click', () => addShape('tri'));
     bind('addStar', 'click', () => addShape('star'));
+    bind('addLaurel', 'click', () => addShape('laurel'));
+    bind('addSparkle', 'click', () => addShape('sparkle'));
+    bind('addGlow', 'click', addGlow);
     bind('addImage', 'click', () => $('imgFile').click());
     bind('imgFile', 'change', async e => { await addFiles([...e.target.files]); e.target.value = ''; });
 
@@ -46,7 +49,7 @@ function bindUI() {
         cv.requestRenderAll();
         queueCommit();
     });
-    ['bgColor', 'tFill', 'tStroke', 'sFill', 'sStroke', 'oC'].forEach(paintField);
+    ['bgColor', 'tFill', 'tStroke', 'sFill', 'sStroke', 'oC', 'glColor'].forEach(paintField);
     bind('gSafe', 'change', () => { app.guides.safe = $('gSafe').checked; drawGuides(); });
     bind('gBleed', 'change', () => { app.guides.bleed = $('gBleed').checked; drawGuides(); });
     bind('gMock', 'change', () => { app.guides.mock = $('gMock').checked; app.ppm = null; applyView(); });

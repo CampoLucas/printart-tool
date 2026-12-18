@@ -28,5 +28,9 @@ const EXTRA_PROPS = [
     'locked', 'selectable', 'evented',
     'lockMovementX', 'lockMovementY', 'lockRotation', 'lockScalingX', 'lockScalingY',
     'fillSpec', 'strokeSpec', 'lockTransform', 'customName', 'maskOp',
-    'shapeKind', 'sides', 'starPoints', 'starInner'
+    'shapeKind', 'sides', 'starPoints', 'starInner',
+    'baseR', 'branches', 'arcStart', 'arcEnd', 'stemBend', 'leaves',
+    'leafSize', 'leafWidth', 'leafGrowth', 'leafAngle', 'stemWidth',
+    'rays', 'rayThin', 'rayCurve', 'rayShort', 'metal', 'metalStrength', 'metalLight',
+    'glowSize', 'glowCore', 'glowSoft', 'glowStrength', 'glowRays', 'glowRayLen', 'glowRayWidth', 'glowRayAngle'
 ];

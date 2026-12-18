@@ -57,12 +57,22 @@ function addShape(kind) {
     if (kind === 'rect') o = new fabric.Rect({ ...common, width: s, height: s });
     else if (kind === 'ellipse') o = new fabric.Ellipse({ ...common, rx: s / 2, ry: s / 2 });
     else if (kind === 'tri') o = new fabric.Triangle({ ...common, width: s, height: s * 0.9 });
+    else if (kind === 'laurel') o = new fabric.Laurel(null, { ...common, fill: '#c9a227', baseR: s * 0.85 });
+    else if (kind === 'sparkle') o = new fabric.Sparkle(null, { ...common, fill: '#ffd75e', baseR: s / 2 });
     else {
         const params = kind === 'polygon' ? { shapeKind: 'polygon', sides: 6 } : { shapeKind: 'star', starPoints: 5, starInner: 44 };
         o = new fabric.Polygon(shapePoints(params.shapeKind, s / 2, params), { ...common, ...params });
     }
 
-    addObject(o, { rect: 'Rectangle', ellipse: 'Ellipse', tri: 'Triangle', polygon: 'Polygon', star: 'Star' }[kind]);
+    const names = { rect: 'Rectangle', ellipse: 'Ellipse', tri: 'Triangle', polygon: 'Polygon', star: 'Star', laurel: 'Laurel wreath', sparkle: 'Sparkle' };
+    addObject(o, names[kind]);
+}
+
+function addGlow() {
+    const s = baseMM() * 0.6 * K;
+    const o = new fabric.Glow({ width: s, height: s, fill: '#ffd75e' });
+
+    addObject(o, 'Glow');
 }
 
 /**

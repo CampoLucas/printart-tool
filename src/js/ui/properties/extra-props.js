@@ -67,4 +67,23 @@ function bindExtraUI() {
     bind('oW', 'change', () => setOutline({ w: clamp(len('oW', 1), 0.1, 10) }));
     bind('oR', 'change', () => setOutline({ round: $('oR').value === 'round' }));
     bind('iSmooth', 'change', () => withSel(o => o.set('imageSmoothing', $('iSmooth').checked)));
+    bind('iReplace', 'click', () => { if (replaceTarget()) $('imgReplaceFile').click(); });
+    bind('imgReplaceFile', 'change', async e => {
+        const f = e.target.files[0];
+        const o = replaceTarget();
+        e.target.value = '';
+        if (!f || !o) return;
+
+        try {
+            if (await replaceImage(o, f)) refreshProps();
+        } catch (err) {
+            toast(`Could not replace the image with ${f.name}.`, true);
+        }
+    });
+}
+
+/** The selected image item when it can be replaced (one image, not locked). */
+function replaceTarget() {
+    const o = app.cv && app.cv.getActiveObject();
+    return o && o.type === 'image' && !isLockedEff(o) ? o : null;
 }

@@ -26,6 +26,7 @@
         <button class="ib" id="themeBtn" title="Switch light / dark theme" aria-label="Switch theme"><svg class="ic"><use href="#i-moon"></use></svg></button>
         <input type="file" id="projFile" accept=".printart,.pa,.json" hidden>
         <input type="file" id="imgFile" accept="image/png,image/jpeg,image/svg+xml,.png,.jpg,.jpeg,.svg" multiple hidden>
+        <input type="file" id="imgReplaceFile" accept="image/png,image/jpeg,.png,.jpg,.jpeg" hidden>
     </header>
 
     <aside class="side left">
@@ -78,6 +79,9 @@
                 <button class="ib" id="addTri" title="Add triangle" aria-label="Add triangle"><svg class="ic"><use href="#i-tri"></use></svg></button>
                 <button class="ib" id="addPoly" title="Add polygon" aria-label="Add polygon"><svg class="ic"><use href="#i-polygon"></use></svg></button>
                 <button class="ib" id="addStar" title="Add star" aria-label="Add star"><svg class="ic"><use href="#i-star"></use></svg></button>
+                <button class="ib" id="addLaurel" title="Add laurel wreath" aria-label="Add laurel wreath"><svg class="ic"><use href="#i-laurel"></use></svg></button>
+                <button class="ib" id="addSparkle" title="Add sparkle" aria-label="Add sparkle"><svg class="ic"><use href="#i-sparkle"></use></svg></button>
+                <button class="ib" id="addGlow" title="Add glow" aria-label="Add glow"><svg class="ic"><use href="#i-glow"></use></svg></button>
                 <button class="ib" id="addImage" title="Import image (Ctrl+I)" aria-label="Import image"><svg class="ic"><use href="#i-image"></use></svg></button>
                 <div class="sep"></div>
                 <button class="ib" id="maskLibBtn" title="Linked masks" aria-label="Linked masks" aria-expanded="false"><svg class="ic"><use href="#i-mask"></use></svg></button>
@@ -332,6 +336,9 @@
             <section class="sec" id="imgPanel">
                 <div class="head"><h3>Image</h3></div>
                 <div class="row">
+                    <button class="btn wide" id="iReplace" title="Use another PNG or JPG file for this image, keeping its place, masks and settings">Replace image…</button>
+                </div>
+                <div class="row">
                     <label class="inline"><input type="checkbox" id="oOn"> Outline following the shape</label>
                 </div>
                 <div class="row" id="oRow">
@@ -368,9 +375,76 @@
                     <label>Points<input type="number" id="sStarPts" min="3" max="30" step="1"></label>
                     <label title="Inner corners, as a share of the outer size">Inner radius (%)<input type="number" id="sStarIn" min="5" max="95" step="1"></label>
                 </div>
+                <div class="sec-in" id="lrRows">
+                    <div class="row">
+                        <label>Branches
+                            <select id="lrBranches">
+                                <option value="2">2, mirrored</option>
+                                <option value="1">1</option>
+                            </select>
+                        </label>
+                        <label title="Leaves on each side of the stem, not counting the one at the tip">Leaf pairs<input type="number" id="lrLeaves" min="1" max="40" step="1"></label>
+                    </div>
+                    <div class="row">
+                        <label title="Where the branch starts, around the wreath: 0 is the top, 90 the right, 180 the bottom">Start (&deg;)<input type="number" id="lrStart" min="0" max="360" step="1"></label>
+                        <label title="Where the branch ends, around the wreath">End (&deg;)<input type="number" id="lrEnd" min="0" max="360" step="1"></label>
+                        <label title="0 makes a straight branch, 100 follows the circle, more bends it further">Curvature (%)<input type="number" id="lrBend" min="-200" max="300" step="5"></label>
+                    </div>
+                    <div class="row">
+                        <label title="Length of the first leaf, as a share of the wreath radius">Leaf size (%)<input type="number" id="lrSize" min="2" max="100" step="1"></label>
+                        <label title="Width of each leaf, as a share of its length">Leaf width (%)<input type="number" id="lrWidth" min="5" max="100" step="1"></label>
+                    </div>
+                    <div class="row">
+                        <label title="How much each leaf grows compared to the one before it. Below 0 the leaves get smaller toward the end">Size per leaf (%)<input type="number" id="lrGrowth" min="-30" max="30" step="1"></label>
+                        <label title="Angle between the leaves and the stem">Leaf angle (&deg;)<input type="number" id="lrAngle" min="0" max="85" step="1"></label>
+                        <label title="Stem thickness, as a share of the wreath radius. 0 hides the stem">Stem (%)<input type="number" id="lrStem" min="0" max="20" step="0.5"></label>
+                    </div>
+                </div>
+                <div class="sec-in" id="spRows">
+                    <div class="row">
+                        <label>Rays<input type="number" id="spRays" min="3" max="16" step="1"></label>
+                        <label title="Width of the rays where they meet, as a share of their length">Thickness (%)<input type="number" id="spThin" min="1" max="90" step="1"></label>
+                    </div>
+                    <div class="row">
+                        <label title="0 gives straight sides, 100 deeply curved ones">Curve (%)<input type="number" id="spCurve" min="0" max="100" step="1"></label>
+                        <label title="Length of every other ray, as a share of the long ones">Short rays (%)<input type="number" id="spShort" min="5" max="100" step="1"></label>
+                    </div>
+                </div>
+                <div class="sec-in" id="mtRows">
+                    <div class="row">
+                        <label class="inline" title="Shades each leaf or ray lighter on the side facing the light and darker on the other, from the fill color"><input type="checkbox" id="mtOn"> Metallic</label>
+                    </div>
+                    <div class="row" id="mtOpts">
+                        <label title="How far the shades go from the fill color">Strength (%)<input type="number" id="mtStrength" min="0" max="100" step="5"></label>
+                        <label title="Where the light comes from: 0 is the top, 90 the right">Light (&deg;)<input type="number" id="mtLight" min="0" max="360" step="5"></label>
+                    </div>
+                </div>
                 <div class="row" id="sPathRow">
                     <button class="btn wide" id="sEditPts" title="Edit the points of this shape (A)">Edit points</button>
                     <button class="btn wide" id="sToPath" title="Turn this shape into a drawn shape whose points can be edited">Convert to path</button>
+                </div>
+            </section>
+
+            <section class="sec" id="glowPanel">
+                <div class="head"><h3>Glow</h3></div>
+                <div class="row">
+                    <label>Color<input type="color" id="glColor"></label>
+                </div>
+                <div class="row">
+                    <label title="Size of the glow, as a share of the item">Size (%)<input type="number" id="glSize" min="1" max="100" step="1"></label>
+                    <label title="Part of the glow at full brightness in the middle">Core (%)<input type="number" id="glCore" min="0" max="95" step="1"></label>
+                </div>
+                <div class="row">
+                    <label title="0 fades out evenly with a clear edge, 100 drops quickly and leaves a long soft tail">Softness (%)<input type="number" id="glSoft" min="0" max="100" step="1"></label>
+                    <label title="Opacity at the center">Strength (%)<input type="number" id="glStrength" min="0" max="100" step="1"></label>
+                </div>
+                <div class="row">
+                    <label title="Light rays from the center. 0 for none">Rays<input type="number" id="glRays" min="0" max="64" step="1"></label>
+                    <label title="Length of the rays, as a share of the item">Ray length (%)<input type="number" id="glRayLen" min="0" max="100" step="1"></label>
+                </div>
+                <div class="row">
+                    <label title="Width of each ray at the center">Ray width (&deg;)<input type="number" id="glRayWidth" min="0.5" max="60" step="0.5"></label>
+                    <label title="Turns the rays">Ray rotation (&deg;)<input type="number" id="glRayAngle" min="0" max="360" step="1"></label>
                 </div>
             </section>
 
@@ -623,6 +697,7 @@
 <script src="src/js/design/paints/color.js"></script>
 <script src="src/js/design/paints/gradients.js"></script>
 <script src="src/js/design/paints/paint.js"></script>
+<script src="src/js/design/paints/metal.js"></script>
 <script src="src/js/design/images/image-fill.js"></script>
 <script src="src/js/design/images/outline.js"></script>
 <script src="src/js/design/text/fonts.js"></script>
@@ -631,6 +706,8 @@
 <script src="src/js/design/vector/nodes.js"></script>
 <script src="src/js/design/vector/shapes.js"></script>
 <script src="src/js/design/vector/convert.js"></script>
+<script src="src/js/design/vector/laurel.js"></script>
+<script src="src/js/design/vector/sparkle.js"></script>
 <script src="src/js/design/transform/snap.js"></script>
 <script src="src/js/design/transform/align.js"></script>
 <script src="src/js/design/render/scratch.js"></script>
@@ -639,6 +716,8 @@
 <script src="src/js/design/render/image-render.js"></script>
 <script src="src/js/design/render/scale-handles.js"></script>
 <script src="src/js/design/render/vector-path.js"></script>
+<script src="src/js/design/render/ornaments.js"></script>
+<script src="src/js/design/render/glow.js"></script>
 <script src="src/js/design/history/snapshot.js"></script>
 <script src="src/js/design/history/history.js"></script>
 <script src="src/js/design/project/options.js"></script>
@@ -680,6 +759,7 @@
 <script src="src/js/ui/item-list/item-list.js"></script>
 <script src="src/js/ui/properties/properties.js"></script>
 <script src="src/js/ui/properties/extra-props.js"></script>
+<script src="src/js/ui/properties/ornament-props.js"></script>
 <script src="src/js/ui/curve-panel/curve-panel.js"></script>
 <script src="src/js/ui/mask-panel/mask-panel.js"></script>
 <script src="src/js/ui/mask-panel/mask-edit.js"></script>

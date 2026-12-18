@@ -113,9 +113,13 @@ const MENUS = [
             { label: 'Ellipse', key: 'E', run: () => addShape('ellipse') },
             { label: 'Triangle', run: () => addShape('tri') },
             { label: 'Polygon', run: () => addShape('polygon') },
-            { label: 'Star', run: () => addShape('star') }
+            { label: 'Star', run: () => addShape('star') },
+            { label: 'Laurel wreath', run: () => addShape('laurel') },
+            { label: 'Sparkle', run: () => addShape('sparkle') }
         ] },
+        { label: 'Add glow', run: () => addGlow() },
         { label: 'Import image…', run: () => $('imgFile').click() },
+        { label: 'Replace image…', run: () => $('imgReplaceFile').click(), on: () => !!replaceTarget() },
         { label: 'New group', run: () => newEmptyGroup() },
         '-',
         { label: 'Group', key: 'Ctrl+G', run: () => groupSelection(), on: hasSel },

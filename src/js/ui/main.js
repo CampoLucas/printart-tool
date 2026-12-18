@@ -37,6 +37,7 @@ async function start() {
     bindNewDesign();
     bindDesignSettings();
     bindExtraUI();
+    bindOrnamentUI();
     bindMaskUI();
     bindMaskBgUI();
     bindMaskLibUI();
